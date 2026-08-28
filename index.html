@@ -1,0 +1,933 @@
+ <!DOCTYPE html>
+
+<html lang="pt-BR">
+
+<head>
+<link rel="manifest" href="manifest.json">
+<meta charset="UTF-8" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+
+<meta name="apple-mobile-web-app-capable" content="yes" />
+
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+<meta name="theme-color" content="#071D41" />
+
+<title>Carteira de documentos</title>
+
+<style>
+
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+
+  :root{
+
+    --azul-topo:#0A244D;
+
+    --azul-botao:#1351B4;
+
+    --cinza-bg:#F5F7FA;
+
+    --texto:#111;
+
+    --texto-suave:#555;
+
+  }
+
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  html,body{
+
+    margin:0; padding:0; height:100%; background:var(--cinza-bg);
+
+    font-family:'Inter',sans-serif; color:var(--texto);
+
+    -webkit-font-smoothing:antialiased; overflow-x:hidden;
+
+  }
+
+  #app{
+
+    max-width:480px; margin:0 auto; min-height:100vh;
+
+    padding-bottom:calc(90px + env(safe-area-inset-bottom));
+
+    position:relative; display:flex; flex-direction:column;
+
+  }
+
+
+  /* Topo Azul Estilo App */
+
+  .top-bar {
+
+    background: var(--azul-topo);
+
+    padding: calc(16px + env(safe-area-inset-top)) 16px 16px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    position: relative;
+
+    color: #fff;
+
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+
+  }
+
+  .top-bar .btn-voltar {
+
+    position: absolute; left: 16px; background: none; border: none; color: #fff; font-size: 22px; cursor: pointer;
+
+  }
+
+  .top-bar h1 {
+
+    font-size: 17px; font-weight: 500; margin: 0;
+
+  }
+
+
+  /* Lista de Documentos / Mini Cards */
+
+  .lista { padding: 16px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
+
+  
+
+  .mini-card {
+
+    background: #fff;
+
+    border-radius: 14px;
+
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+
+    position: relative;
+
+    overflow: hidden;
+
+    cursor: pointer;
+
+    border: 1px solid #E2E8F0;
+
+  }
+
+
+  .mini-card-header {
+
+    background: linear-gradient(135deg, #D4EDDA 0%, #C3E6CB 100%);
+
+    padding: 16px 16px 20px 16px;
+
+    position: relative;
+
+    overflow: hidden;
+
+    border-bottom: 1px solid #B1DFDB;
+
+  }
+
+  .mini-card-header::after {
+
+    content: "";
+
+    position: absolute; right: -20px; bottom: -20px; width: 140px; height: 140px;
+
+    background-image: radial-gradient(circle, rgba(22,136,33,0.12) 10%, transparent 10%);
+
+    background-size: 12px 12px;
+
+    border-radius: 50%;
+
+    pointer-events: none;
+
+  }
+
+
+  .tag-id {
+
+    position: absolute; top: 0; left: 0;
+
+    background: #FFCD07; color: #000;
+
+    font-size: 10px; font-weight: 700;
+
+    padding: 3px 10px;
+
+    border-bottom-right-radius: 10px;
+
+    letter-spacing: 0.5px;
+
+  }
+
+
+  .mini-card-title { font-size: 16px; font-weight: 700; color: #000; margin-top: 4px; margin-bottom: 6px; }
+
+  .mini-card-nome { font-size: 13px; font-weight: 600; color: #333; text-transform: uppercase; }
+
+
+  .mini-card-body {
+
+    padding: 12px 16px;
+
+    background: #fff;
+
+  }
+
+  .mini-card-num-label { font-size: 12px; color: #64748B; margin-bottom: 2px; }
+
+  .mini-card-num-val { font-size: 14px; font-weight: 600; color: #0F172A; }
+
+
+  .acoes-card { display: flex; gap: 8px; margin-top: 10px; border-top: 1px solid #F1F5F9; padding-top: 8px; }
+
+  .acoes-card button { flex: 1; border: none; padding: 6px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; }
+
+  .btn-ver { background: var(--azul-botao); color: #fff; }
+
+  .btn-exc { background: #F8D7DA; color: #721C24; }
+
+
+  .estado-vazio {
+
+    text-align: center;
+
+    color: #64748B;
+
+    margin-top: 60px;
+
+    padding: 0 20px;
+
+  }
+
+  .estado-vazio h3 { font-size: 16px; color: #1E293B; margin-bottom: 6px; }
+
+  .estado-vazio p { font-size: 13px; margin: 0; }
+
+
+  .bottom-action-wrap { padding: 0 16px; margin-top: auto; margin-bottom: 16px; }
+
+  .btn-adicionar {
+
+    width: 100%; background: var(--azul-botao); color: #fff; border: none;
+
+    border-radius: 28px; padding: 14px 0; font-size: 15px; font-weight: 600;
+
+    box-shadow: 0 4px 12px rgba(19,81,180,0.3); cursor: pointer; text-align: center;
+
+  }
+
+
+  /* Menu Inferior Fixo */
+
+  .bottom-nav {
+
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+
+    width: 100%; max-width: 480px; background: #fff;
+
+    display: flex; justify-content: space-around; align-items: center;
+
+    padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+
+    border-top: 1px solid #E2E8F0; z-index: 50;
+
+  }
+
+  .nav-item {
+
+    display: flex; flex-direction: column; align-items: center;
+
+    background: none; border: none; font-size: 10px; color: #64748B; cursor: pointer; gap: 4px;
+
+  }
+
+  .nav-item.active { color: var(--azul-botao); font-weight: 600; }
+
+  .nav-icon { font-size: 18px; }
+
+  
+
+  .nav-item-qr {
+
+    background: #168821; width: 44px; height: 44px; border-radius: 50%;
+
+    display: flex; align-items: center; justify-content: center; color: #fff;
+
+    font-size: 20px; box-shadow: 0 4px 10px rgba(22,136,33,0.3); margin-top: -14px;
+
+  }
+
+
+  /* --- MODAL DE VISUALIZAÇÃO IGUAL À FOTO QUE VOCÊ ENVIOU --- */
+
+  .overlay-digital {
+
+    position: fixed; inset: 0; background: #fff; z-index: 100;
+
+    display: flex; flex-direction: column; justify-content: space-between;
+
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+
+    overflow-y: auto;
+
+  }
+
+
+  .gov-modal-header {
+
+    background: var(--azul-topo);
+
+    padding: calc(16px + env(safe-area-inset-top)) 16px 16px;
+
+    display: flex; align-items: center; justify-content: space-between;
+
+    color: #fff;
+
+  }
+
+  .gov-modal-header h2 { font-size: 16px; font-weight: 500; margin: 0; flex: 1; text-align: center; }
+
+  .btn-close-modal { background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; }
+
+
+  .faixa-amarela-doc {
+
+    background: #FFCD07; color: #000; font-size: 11px; font-weight: 700;
+
+    text-transform: uppercase; text-align: center; padding: 6px; letter-spacing: 0.5px;
+
+    margin: 16px auto; width: fit-content; border-radius: 4px; padding-left: 12px; padding-right: 12px;
+
+  }
+
+
+  /* Carrossel de Páginas (Arrastar para o lado) */
+
+  .carousel-container {
+
+    width: 100%; max-width: 420px; margin: 0 auto; padding: 0 16px;
+
+    display: flex; align-items: center; justify-content: center; position: relative;
+
+  }
+
+  .carousel-track-container {
+
+    width: 100%; overflow: hidden; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+
+    background: #f8fafc; border: 1px solid #e2e8f0; aspect-ratio: 1 / 1.414; /* Proporção de documento A4/Cartão */
+
+  }
+
+  .carousel-track {
+
+    display: flex; width: 100%; height: 100%; transition: transform 0.3s ease-in-out;
+
+  }
+
+  .carousel-slide {
+
+    min-width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: #fff;
+
+  }
+
+  .carousel-slide img { width: 100%; height: 100%; object-fit: contain; }
+
+
+  /* Indicadores de Página (Bolinhas e Seta) */
+
+  .carousel-indicators {
+
+    display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px;
+
+  }
+
+  .indicator-dot {
+
+    width: 8px; height: 8px; border-radius: 50%; background: #CBD5E1; cursor: pointer; transition: background 0.2s;
+
+  }
+
+  .indicator-dot.active { background: var(--azul-topo); width: 10px; height: 10px; }
+
+  .carousel-arrow {
+
+    background: none; border: none; font-size: 20px; color: var(--azul-topo); cursor: pointer; padding: 0 8px; font-weight: bold;
+
+  }
+
+
+  .qr-hint-text {
+
+    text-align: center; font-size: 13px; color: #334155; margin-top: 16px; padding: 0 16px;
+
+  }
+
+  .qr-hint-text span { color: var(--azul-botao); text-decoration: underline; font-weight: 600; cursor: pointer; }
+
+
+  /* Botão verde flutuante no canto inferior direito */
+
+  .floating-action-btn {
+
+    position: fixed; right: 20px; bottom: 90px;
+
+    background: #00A859; width: 56px; height: 56px; border-radius: 50%;
+
+    display: flex; align-items: center; justify-content: center; color: #fff;
+
+    font-size: 24px; box-shadow: 0 4px 12px rgba(0,168,89,0.4); border: none; cursor: pointer; z-index: 110;
+
+  }
+
+
+  /* Painel de Formulário */
+
+  .painel {
+
+    background: #fff; width: 100%; max-width: 480px; border-radius: 22px 22px 0 0;
+
+    padding: 22px 22px calc(22px + env(safe-area-inset-bottom)); max-height: 88vh; overflow-y: auto;
+
+    position: absolute; bottom: 0;
+
+  }
+
+  .painel-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+
+  .painel-top h2 { font-size: 17px; margin: 0; color: var(--azul-topo); }
+
+  .fechar-painel { border: none; background: #F1F4F8; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--texto-suave); margin: 12px 0 4px; }
+
+  input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1.5px solid #CBD5E1; font-size: 14px; outline: none; background: #F8FAFC; }
+
+  input[type="file"] { border: 1.5px dashed var(--azul-botao); padding: 8px; background: #fff; font-size: 12px; }
+
+  .painel-acoes { display: flex; gap: 10px; margin-top: 20px; }
+
+  .painel-acoes button { flex: 1; padding: 12px 0; border-radius: 8px; font-size: 14px; font-weight: 600; border: none; cursor: pointer; }
+
+  .btn-cancel { background: #E2E8F0; color: #475569; }
+
+  .btn-save { background: var(--azul-botao); color: #fff; }
+
+</style>
+
+</head>
+
+<body>
+
+
+<div id="app">
+
+  <div class="top-bar">
+
+    <button class="btn-voltar">‹</button>
+
+    <h1>Carteira de documentos</h1>
+
+  </div>
+
+
+  <div class="lista" id="lista"></div>
+
+
+  <div class="bottom-action-wrap">
+
+    <button class="btn-adicionar" id="btnNovo">Adicionar documento</button>
+
+  </div>
+
+
+  <nav class="bottom-nav">
+
+    <button class="nav-item">
+
+      <span class="nav-icon">🏠</span>
+
+      <span>Início</span>
+
+    </button>
+
+    <button class="nav-item">
+
+      <span class="nav-icon">📄</span>
+
+      <span>Dados</span>
+
+    </button>
+
+    <button class="nav-item-qr">
+
+      <span>⊞</span>
+
+    </button>
+
+    <button class="nav-item active">
+
+      <span class="nav-icon">💳</span>
+
+      <span>Carteira</span>
+
+    </button>
+
+    <button class="nav-item">
+
+      <span class="nav-icon">☰</span>
+
+      <span>Menu</span>
+
+    </button>
+
+  </nav>
+
+</div>
+
+
+<div id="overlayForm" class="overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:100; align-items:flex-end; padding:0;"></div>
+
+<div id="overlayDigital" style="display:none;"></div>
+
+
+<script>
+
+let docs = [];
+
+let editandoId = null;
+
+let confirmarExcluirId = null;
+
+let currentSlide = 0;
+
+
+async function carregar(){
+
+  try{
+
+    const res = localStorage.getItem("wallet:documents_gov_v4");
+
+    if(res){ docs = JSON.parse(res); } 
+
+    else { docs = []; await salvarStorage(); }
+
+  }catch(e){ docs = []; await salvarStorage(); }
+
+  render();
+
+}
+
+
+async function salvarStorage(){
+
+  try{ localStorage.setItem("wallet:documents_gov_v4", JSON.stringify(docs)); }catch(e){}
+
+}
+
+
+function esc(s){ return (s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+
+function render(){
+
+  const container = document.getElementById("lista");
+
+  
+
+  if(docs.length === 0){
+
+    container.innerHTML = `
+
+      <div class="estado-vazio">
+
+        <h3>Sua carteira está vazia</h3>
+
+        <p>Toque em "Adicionar documento" abaixo para incluir seus arquivos.</p>
+
+      </div>`;
+
+    return;
+
+  }
+
+
+  container.innerHTML = docs.map(doc => {
+
+    return `
+
+    <div class="mini-card" onclick="abrirDigital('${doc.id}')">
+
+      <div class="mini-card-header">
+
+        <div class="tag-id">ID</div>
+
+        <div class="mini-card-title">${esc(doc.titulo)}</div>
+
+        <div class="mini-card-nome">${esc(doc.nome)}</div>
+
+      </div>
+
+      <div class="mini-card-body">
+
+        <div class="mini-card-num-label">Número</div>
+
+        <div class="mini-card-num-val">${esc(doc.numero)}</div>
+
+        
+
+        <div class="acoes-card" onclick="event.stopPropagation()">
+
+          <button class="btn-ver" onclick="abrirDigital('${doc.id}')">Visualizar</button>
+
+          <button class="btn-exc ${confirmarExcluirId===doc.id ? 'confirmar':''}" onclick="tratarExcluir('${doc.id}')">
+
+            ${confirmarExcluirId===doc.id ? "Confirmar?" : "Excluir"}
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>`;
+
+  }).join("");
+
+}
+
+
+function tratarExcluir(id){
+
+  if(confirmarExcluirId === id){
+
+    docs = docs.filter(d => d.id !== id);
+
+    confirmarExcluirId = null;
+
+    salvarStorage(); render();
+
+  } else {
+
+    confirmarExcluirId = id; render();
+
+  }
+
+}
+
+
+function abrirDigital(id) {
+
+  const overlay = document.getElementById("overlayDigital");
+
+  const doc = docs.find(d => d.id === id);
+
+  currentSlide = 0;
+
+  
+
+  // Coleta as 4 páginas (se alguma estiver vazia, gera um placeholder informativo)
+
+  const paginas = [
+
+    doc.pag1 || gerarPlaceholder("Página 1 não informada"),
+
+    doc.pag2 || gerarPlaceholder("Página 2 não informada"),
+
+    doc.pag3 || gerarPlaceholder("Página 3 não informada"),
+
+    doc.pag4 || gerarPlaceholder("Página 4 não informada")
+
+  ];
+
+
+  overlay.style.display = "block";
+
+  overlay.className = "overlay-digital";
+
+  overlay.innerHTML = `
+
+    <div>
+
+      <div class="gov-modal-header">
+
+        <div style="width:24px;"></div>
+
+        <h2>Carteira de documentos</h2>
+
+        <button class="btn-close-modal" onclick="fecharDigital()">✕</button>
+
+      </div>
+
+      
+
+      <div style="text-align: center;">
+
+        <div class="faixa-amarela-doc">DOCUMENTO DE IDENTIFICAÇÃO</div>
+
+      </div>
+
+
+      <div class="carousel-container">
+
+        <div class="carousel-track-container">
+
+          <div class="carousel-track" id="carouselTrack">
+
+            <div class="carousel-slide"><img src="${paginas[0]}" alt="Página 1"></div>
+
+            <div class="carousel-slide"><img src="${paginas[1]}" alt="Página 2"></div>
+
+            <div class="carousel-slide"><img src="${paginas[2]}" alt="Página 3"></div>
+
+            <div class="carousel-slide"><img src="${paginas[3]}" alt="Página 4"></div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <div class="carousel-indicators" id="indicators">
+
+        <span class="indicator-dot active" onclick="mudarSlide(0)"></span>
+
+        <span class="indicator-dot" onclick="mudarSlide(1)"></span>
+
+        <span class="indicator-dot" onclick="mudarSlide(2)"></span>
+
+        <span class="indicator-dot" onclick="mudarSlide(3)"></span>
+
+        <button class="carousel-arrow" onclick="proximoSlide()">›</button>
+
+      </div>
+
+
+      <div class="qr-hint-text">
+
+        Verifique a autenticidade do QR Code<br>com o app <span>VIO</span>
+
+      </div>
+
+    </div>
+
+
+    <!-- Botão verde flutuante inferior direito -->
+
+    <button class="floating-action-btn">⋮</button>
+
+  `;
+
+}
+
+
+function gerarPlaceholder(texto) {
+
+  return `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='565' fill='%23f1f5f9'><rect width='100%' height='100%'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%2364748b' font-size='16' font-family='sans-serif'>${texto}</text></svg>`;
+
+}
+
+
+function mudarSlide(index) {
+
+  currentSlide = index;
+
+  const track = document.getElementById("carouselTrack");
+
+  if(track) {
+
+    track.style.transform = `translateX(-${currentSlide * 100}%)`;
+
+  }
+
+  const dots = document.querySelectorAll(".indicator-dot");
+
+  dots.forEach((dot, i) => {
+
+    dot.classList.toggle("active", i === currentSlide);
+
+  });
+
+}
+
+
+function proximoSlide() {
+
+  currentSlide = (currentSlide + 1) % 4;
+
+  mudarSlide(currentSlide);
+
+}
+
+
+function fecharDigital() {
+
+  document.getElementById("overlayDigital").style.display = "none";
+
+}
+
+
+function abrirNovo(){ editandoId = null; abrirPainel({}); }
+
+
+function abrirPainel(doc){
+
+  const overlay = document.getElementById("overlayForm");
+
+  overlay.style.display = "flex";
+
+  
+
+  overlay.innerHTML = `
+
+    <div class="painel" onclick="event.stopPropagation()">
+
+      <div class="painel-top">
+
+        <h2>${doc.id ? "Editar Documento" : "Novo Documento"}</h2>
+
+        <button class="fechar-painel" onclick="document.getElementById('overlayForm').style.display='none'">✕</button>
+
+      </div>
+
+      <form id="formDoc">
+
+        <label>📄 Página 1 (Frente / Principal)</label>
+
+        <input type="file" id="f_pag1" accept="image/*">
+
+
+        <label>📄 Página 2 (Verso / Parte 2)</label>
+
+        <input type="file" id="f_pag2" accept="image/*">
+
+
+        <label>📄 Página 3 (Parte 3)</label>
+
+        <input type="file" id="f_pag3" accept="image/*">
+
+
+        <label>📄 Página 4 (Parte 4)</label>
+
+        <input type="file" id="f_pag4" accept="image/*">
+
+
+        <label>Título (Ex: Carteira de Identidade / CNH)</label>
+
+        <input id="f_titulo" value="${esc(doc.titulo || '')}" required placeholder="Ex: CNH">
+
+
+        <label>Nome Completo</label>
+
+        <input id="f_nome" value="${esc(doc.nome || '')}" required placeholder="Ex: PEDRO FERNANDES GOMES">
+
+
+        <label>Número do Documento</label>
+
+        <input id="f_numero" value="${esc(doc.numero || '')}" required placeholder="Ex: 5194066507">
+
+
+        <div class="painel-acoes">
+
+          <button type="button" class="btn-cancel" onclick="document.getElementById('overlayForm').style.display='none'">Cancelar</button>
+
+          <button type="submit" class="btn-save">Salvar</button>
+
+        </div>
+
+      </form>
+
+    </div>`;
+
+    
+
+  document.getElementById("formDoc").onsubmit = async function(e){
+
+    e.preventDefault();
+
+    
+
+    const novo = {
+
+      id: editandoId || String(Date.now()),
+
+      titulo: document.getElementById("f_titulo").value.trim(),
+
+      nome: document.getElementById("f_nome").value.trim(),
+
+      numero: document.getElementById("f_numero").value.trim(),
+
+      pag1: doc.pag1 || "",
+
+      pag2: doc.pag2 || "",
+
+      pag3: doc.pag3 || "",
+
+      pag4: doc.pag4 || ""
+
+    };
+
+
+    const readFile = (file) => new Promise((resolve) => {
+
+      const reader = new FileReader();
+
+      reader.onload = (e) => resolve(e.target.result);
+
+      reader.readAsDataURL(file);
+
+    });
+
+
+    const f1 = document.getElementById("f_pag1").files[0];
+
+    const f2 = document.getElementById("f_pag2").files[0];
+
+    const f3 = document.getElementById("f_pag3").files[0];
+
+    const f4 = document.getElementById("f_pag4").files[0];
+
+
+    if (f1) { novo.pag1 = await readFile(f1); }
+
+    if (f2) { novo.pag2 = await readFile(f2); }
+
+    if (f3) { novo.pag3 = await readFile(f3); }
+
+    if (f4) { novo.pag4 = await readFile(f4); }
+
+
+    if(editandoId){ docs = docs.map(d => d.id === editandoId ? novo : d); } 
+
+    else { docs.push(novo); }
+
+    
+
+    salvarStorage();
+
+    document.getElementById('overlayForm').style.display='none';
+
+    render();
+
+  };
+
+}
+
+
+document.getElementById("btnNovo").addEventListener("click", abrirNovo);
+
+carregar();
+
+</script>
+
+</body>
+
+</html>
+    
